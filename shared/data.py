@@ -1,6 +1,8 @@
 """Shared data code for both projects (CISC 839 + CISC 834)."""
 import ast
 import pandas as pd
+import numpy as np
+import wfdb
 
 INFERIOR = {'IMI', 'ILMI', 'IPMI', 'IPLMI'}
 ANTERIOR = {'AMI', 'ASMI', 'ALMI'}
@@ -36,3 +38,15 @@ def load_metadata(data_dir):
 def split(df):
     """Official PTB-XL split: folds 1-8 train, 9 validation, 10 test."""
     return df[df.strat_fold <= 8], df[df.strat_fold == 9], df[df.strat_fold == 10]
+
+
+def load_signals(df, data_dir):
+    """Load 100 Hz signals for every row of df -> X (N, 12, 1000), y (N,)."""
+    X = []
+    for path in df['filename_lr']:
+        signal, _ = wfdb.rdsamp(f'{data_dir}/{path}')
+       
+        X.append(signal.T)  # Transpose to get shape (12, 1000)
+    X = np.array(X, dtype=np.float32)
+    y = df['label'].values 
+    return X, y
