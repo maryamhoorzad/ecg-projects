@@ -26,17 +26,6 @@ def replace_with_normal(X, leads, X_normal, seed=0):
     return X2
 
 
-#////////////////////// First version of occlusion_drop, which only uses zeros to hide leads. 
-# The new version below is more flexible and can use normal ECGs to replace the hidden leads.
-
-# def occlusion_drop(model, X, y, cls, leads, device):
-#     """Average drop in P(true class) when `leads` are hidden.
-#     Uses only the ECGs whose true class is `cls`."""
-#     Xc = X[y == cls]
-#     p_before = predict(model, Xc, device)[:, cls]
-#     p_after = predict(model, occlude(Xc, leads), device)[:, cls]
-#     return  np.mean(p_before - p_after)
-
 def occlusion_drop(model, X, y, cls, leads, device, X_normal=None):
     """Average drop in P(true class) when `leads` are hidden.
     X_normal=None -> zeros; otherwise -> leads copied from normal ECGs."""
