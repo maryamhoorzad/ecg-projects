@@ -12,7 +12,7 @@ def occlude(X, leads):
     """Copy of X with the given leads set to zero (flat line)."""
     X2 = X.copy()
     idx = [LEADS.index(name) for name in leads]
-    X2 = X2 [:, idx, :] = 0
+    X2 [:, idx, :] = 0
     return X2
 
 
