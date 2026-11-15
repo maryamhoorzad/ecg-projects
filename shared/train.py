@@ -61,7 +61,7 @@ def train(model, X_tr, y_tr, X_val, y_val, device,
             optimizer.step()
             total += loss.item() * len(xb)
 
-        p_val = predict(model, X_val, device)
+        p_val = predict(model, X_val, device, batch_size=batch_size)
         auc = roc_auc_score(y_val, p_val, multi_class='ovr', average='macro')
         history.append({'epoch': epoch, 'loss': total / len(X_tr), 'val_auc': auc})
         print(f'epoch {epoch:2d}  loss {total / len(X_tr):.3f}  val AUROC {auc:.3f}')
