@@ -24,7 +24,7 @@ class GradCAM:
         logits = self.model(x)
         logits.gather(1, cls.view(-1, 1)).sum().backward()
         weights = self.grads.mean(dim=(2, 3), keepdim=True)
-        cam = F.relu((weights * self.acts).sum(dim=1, keepdim=True))
+        cam = F.relu((weights * self.acts).sum(dim=1))
         cam = F.interpolate(cam[:, None], size=x.shape[-2:], mode='bilinear',
                             align_corners=False)[:, 0]
         cam = cam / (cam.amax(dim=(1, 2), keepdim=True) + 1e-8)
