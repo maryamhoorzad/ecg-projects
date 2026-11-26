@@ -6,6 +6,11 @@ def nfr(y, old_pred, new_pred):
     and the NEW model gets wrong."""
     return np.mean((old_pred == y) & (new_pred != y))
 
+def pfr(y, old_pred, new_pred):
+    """Positive flip rate: share of samples the OLD model got wrong
+    and the NEW model gets right."""
+    return np.mean((old_pred != y) & (new_pred == y))
+
 
 def relative_nfr(y, old_pred, new_pred):
     """NFR divided by its expected value if old and new errors were
