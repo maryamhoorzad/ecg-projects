@@ -19,3 +19,16 @@ def per_class_nfr(y, old_pred, new_pred, n_classes=3):
     """NFR inside each true class (normal, inferior, anterior)."""
     return [nfr(y[y == k], old_pred[y == k], new_pred[y == k])
             for k in range(n_classes)]
+
+def flip_types(y, old_pred, new_pred):
+    """Count negative flips by type: missed MI, wrong location, false alarm."""
+    y, old_pred, new_pred = map(np.asarray, (y, old_pred, new_pred))
+    neg = (old_pred == y) & (new_pred != y)        # negative flips
+
+    missed   = neg & (y > 0) & (new_pred == 0)  #true class is MI, new prediction is normal
+    wrong    = neg & (y > 0) & (new_pred > 0)   #true class is MI, new prediction is the other MI
+    false_al = neg & (y == 0)   #true class is normal
+
+    return {'missed_mi': int(missed.sum()),
+            'wrong_location': int(wrong.sum()),
+            'false_alarm': int(false_al.sum())}
