@@ -1,4 +1,4 @@
-"""Run ECG-Image-Kit with NumPy 2 / Python 3.13 and without TensorFlow.
+"""Run ECG-Image-Kit with NumPy 2 / OpenCV 5 / Python 3.13 and without TensorFlow.
 
 Usage:  python eik_launcher.py <generator_dir> <arguments for gen_ecg_images_from_data_batch.py>
 """
@@ -16,6 +16,16 @@ if not hasattr(np, 'sctypes'):
                   'float': [np.float16, np.float32, np.float64],
                   'complex': [np.complex64, np.complex128],
                   'others': [bool, object, bytes, str, np.void]}
+
+# OpenCV 5 rejects NumPy scalars (e.g. np.float32) in cv2.subtract,
+# which the wrinkles code uses -> convert them to Python floats
+import cv2
+_cv2_subtract = cv2.subtract
+def _subtract(a, b, *args, **kwargs):
+    a = float(a) if isinstance(a, np.generic) else a
+    b = float(b) if isinstance(b, np.generic) else b
+    return _cv2_subtract(a, b, *args, **kwargs)
+cv2.subtract = _subtract
 
 # Handwritten-text distortion needs TensorFlow; we don't use it -> fake module
 stub = types.ModuleType('HandwrittenText.generate')
