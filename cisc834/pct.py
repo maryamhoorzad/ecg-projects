@@ -19,14 +19,16 @@ def get_logits(model, X, device, batch_size=256):
 
 
 def pct_loss(out, yb, z_old, cw, mode, alpha=1.0, beta=5.0, lam=1.0):
-    """Loss for one batch. mode: 'none', 'naive' or 'fd'."""
+    """Loss for one batch. mode: 'none', 'naive', 'naive2' or 'fd'."""
     ce = F.cross_entropy(out, yb, weight=cw, reduction='none')    # one value per ECG
     if mode == 'none':
         return ce.mean()
     old_right = (z_old.argmax(dim=1) == yb).float()               # 1 if old model was right
     w = alpha + beta * old_right                                   
-    if mode == 'naive':
+    if mode == 'naive':                      # used in the first runs: weight alpha + beta = 6x
         return (w * ce).mean()
+    if mode == 'naive2':                     # paper's naive baseline (Yan et al. Eq. 6): CE + lam * CE on old-right = (1 + lam)x
+        return ((1.0 + lam * old_right) * ce).mean()
     dist = 0.5 * ((out - z_old) ** 2).sum(dim=1)                   # logit distance per ECG
     fd = (w * dist).mean()     
     return ce.mean() + lam * fd
