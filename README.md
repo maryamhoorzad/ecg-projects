@@ -55,6 +55,9 @@ notebooks/   Colab notebooks, numbered in the order they were run
 | Brightness correction | extra cell after 4 | `accuracy_val_levels_brightfix.csv` |
 | Table: darkening / blur (val + test) | 11 | `accuracy_simple_distortions.csv`, `table_expected_share_simple.csv` |
 | Table: error detection | 6 | `table_error_detection.csv`, `table_error_detection_ci.csv` |
+| **Check of every number in the report** | 13 | prints all tables above from the saved CSV files (no GPU needed) |
+
+Cell 7 (the figure) and Cell 13 (the number check) read only the saved CSV files, so they can be run on their own after mounting Drive.
 
 Notebook 12 only needs the trained models, the clean and distorted image zips, `chosen_ecgs.csv` and the cached signals from the shared Drive folder, so the final results can be reproduced without retraining (about 30 minutes on a T4).
 
